@@ -1,0 +1,75 @@
+{% extends 'social/base.html' %}
+{% block title %}{{ profile_user.username }} - SocialConnect{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-4">
+        <div class="card shadow mb-4">
+            <div class="card-body text-center">
+                {% if profile_user.profile.profile_picture %}
+                <img src="{{ profile_user.profile.profile_picture.url }}" alt="{{ profile_user.username }}" class="rounded-circle mb-3" width="120" height="120">
+                {% else %}
+                <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center mx-auto mb-3" style="width:120px;height:120px;font-size:3rem;">
+                    {{ profile_user.username|first|upper }}
+                </div>
+                {% endif %}
+                <h4>{{ profile_user.username }}</h4>
+                {% if profile_user.get_full_name %}
+                <p class="text-muted">{{ profile_user.get_full_name }}</p>
+                {% endif %}
+                {% if profile_user.profile.bio %}
+                <p>{{ profile_user.profile.bio }}</p>
+                {% endif %}
+                <div class="d-flex justify-content-around mt-3">
+                    <div>
+                        <h5 class="mb-0">{{ posts.count }}</h5>
+                        <small class="text-muted">Posts</small>
+                    </div>
+                    <div>
+                        <h5 class="mb-0">{{ followers_count }}</h5>
+                        <small class="text-muted">Followers</small>
+                    </div>
+                    <div>
+                        <h5 class="mb-0">{{ following_count }}</h5>
+                        <small class="text-muted">Following</small>
+                    </div>
+                </div>
+                {% if profile_user != user %}
+                <button class="btn {% if is_following %}btn-danger{% else %}btn-primary{% endif %} mt-3 w-100 follow-btn"
+                        data-username="{{ profile_user.username }}"
+                        data-following="{{ is_following|yesno:'true,false' }}">
+                    {% if is_following %}
+                    <i class="fas fa-user-minus"></i> Unfollow
+                    {% else %}
+                    <i class="fas fa-user-plus"></i> Follow
+                    {% endif %}
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <h3 class="mb-3"><i class="fas fa-list"></i> {{ profile_user.username }}'s Posts</h3>
+        {% if posts %}
+        {% for post in posts %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <p>{{ post.content }}</p>
+                {% if post.image %}
+                <img src="{{ post.image.url }}" class="img-fluid rounded mb-2" style="max-height: 300px;">
+                {% endif %}
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <small class="text-muted">{{ post.created_at|timesince }} ago | <i class="fas fa-heart"></i> {{ post.likes_count }} | <i class="fas fa-comment"></i> {{ post.comments_count }}</small>
+                    <a href="{% url 'post_detail' post.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="text-center py-4">
+            <p class="text-muted">{{ profile_user.username }} hasn't posted anything yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
